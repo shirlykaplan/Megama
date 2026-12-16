@@ -1,0 +1,722 @@
+<title>StudyFlow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg-top: #1b1033;
+    --bg-bottom: #0a0614;
+    --surface: #1c1630;
+    --surface-raised: #241c3d;
+    --surface-line: #352a57;
+    --accent: #8b5cf6;
+    --accent-hover: #a378ff;
+    --accent-soft: rgba(139, 92, 246, .16);
+    --stream: #38bdf8;
+    --text: #f5f3ff;
+    --text-muted: #9d93c2;
+    --success: #4ade80;
+    --error: #ff8095;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse 1200px 800px at 50% -10%, var(--bg-top), var(--bg-bottom) 65%);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100%;
+    direction: rtl;
+  }
+
+  .shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  .proto-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    margin: 0 auto 28px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--surface-line);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-family: var(--font-mono);
+    letter-spacing: .02em;
+  }
+  .proto-badge .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--stream);
+    box-shadow: 0 0 8px var(--stream);
+    flex: none;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- brand / stream panel ---------- */
+  .brand-panel {
+    position: sticky;
+    top: 20px;
+    background: linear-gradient(165deg, var(--surface-raised), var(--surface));
+    border: 1px solid var(--surface-line);
+    border-radius: 26px;
+    padding: 30px 26px;
+  }
+  @media (max-width: 760px) { .brand-panel { position: static; } }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1.02;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+    background: linear-gradient(95deg, var(--text), var(--accent-hover) 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0 0 8px;
+  }
+  .brand-tag {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0 0 26px;
+    max-width: 30ch;
+  }
+
+  .stream-wrap { overflow-x: auto; margin: 0 -6px; padding: 0 6px; }
+  .stream-caption {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin: 18px 0 2px;
+  }
+  .stream-empty {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 18px 2px 4px;
+    line-height: 1.6;
+  }
+
+  .streak-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--surface-line);
+  }
+  .streak-tile {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--surface-line);
+    border-radius: 14px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .streak-num {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-hover);
+  }
+  .streak-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ---------- right panel (card) ---------- */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--surface-line);
+    border-radius: 26px;
+    padding: 34px;
+    min-height: 420px;
+  }
+  @media (max-width: 500px) { .panel { padding: 24px 18px; } }
+
+  h2.section-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    margin: 0 0 24px;
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0 0 6px;
+  }
+  .field {
+    margin-bottom: 18px;
+  }
+  input.ff, select.ff {
+    width: 100%;
+    background: var(--surface-raised);
+    border: 1px solid var(--surface-line);
+    border-radius: 12px;
+    color: var(--text);
+    font: 500 15px var(--font-body);
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input.ff:focus, select.ff:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .btn {
+    appearance: none;
+    border: none;
+    border-radius: 12px;
+    font: 600 15px var(--font-body);
+    padding: 13px 20px;
+    cursor: pointer;
+    transition: transform .08s, background .15s, filter .15s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--accent); color: white; width: 100%; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--surface-line); width: 100%; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+  .tabs { display: flex; gap: 6px; background: var(--surface-raised); border-radius: 12px; padding: 4px; margin-bottom: 26px; }
+  .tab-btn {
+    flex: 1; border: none; background: transparent; color: var(--text-muted);
+    font: 600 13.5px var(--font-body); padding: 9px 0; border-radius: 9px; cursor: pointer;
+  }
+  .tab-btn[aria-selected="true"] { background: var(--accent); color: white; }
+
+  .status-msg { font-size: 13px; margin-top: 14px; min-height: 16px; }
+  .status-msg.error { color: var(--error); }
+  .status-msg.success { color: var(--success); }
+
+  .recap-box {
+    background: var(--surface-raised);
+    border: 1px solid var(--surface-line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .recap-box p { margin: 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
+  .recap-box strong { color: var(--text); }
+  .progress-ring { flex: none; }
+
+  .pending-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+  .chip {
+    font-size: 12.5px;
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    border: 1px solid transparent;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  .plan-form { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; align-items: end; margin-bottom: 10px; }
+  @media (max-width: 480px) { .plan-form { grid-template-columns: 1fr; } }
+
+  .task-list { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .task-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface-raised);
+    border: 1px solid var(--surface-line);
+    border-radius: 14px;
+    padding: 13px 16px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .task-item:hover { border-color: var(--accent); }
+  .task-item.done { opacity: .55; }
+  .task-item.done .task-text { text-decoration: line-through; }
+  .task-check {
+    width: 20px; height: 20px; border-radius: 7px; flex: none;
+    border: 2px solid var(--surface-line);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .task-item.done .task-check { background: var(--success); border-color: var(--success); }
+  .task-check svg { width: 12px; height: 12px; opacity: 0; transition: opacity .15s; }
+  .task-item.done .task-check svg { opacity: 1; }
+  .task-text { font-size: 14.5px; flex: 1; }
+  .task-dur { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); flex: none; }
+
+  .hidden { display: none !important; }
+
+  .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .logout-link { font-size: 12.5px; color: var(--text-muted); background: none; border: none; cursor: pointer; text-decoration: underline; }
+  .logout-link:hover { color: var(--text); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel, .brand-panel { animation: rise .45s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+<div class="shell">
+  <div class="proto-badge"><span class="dot"></span> פרוטוטייפ אינטראקטיבי · הנתונים נשמרים בדפדפן בלבד</div>
+
+  <div class="layout">
+    <!-- brand / stream panel -->
+    <aside class="brand-panel">
+      <p class="brand-name">StudyFlow</p>
+      <p class="brand-tag">עוזר הלמידה האישי שלך. כל סשן הוא עוד אבן דרך בנהר ההתקדמות שלך.</p>
+
+      <div class="stream-wrap">
+        <svg id="streamSvg" width="100%" height="180" viewBox="0 0 288 180" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="streamGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="var(--stream)"/>
+              <stop offset="1" stop-color="var(--accent)"/>
+            </linearGradient>
+            <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="3.2" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <g id="streamContent"></g>
+        </svg>
+      </div>
+      <p id="streamEmpty" class="stream-empty">עדיין אין נתיב למידה פעיל. היכנסי וצרי סשן ראשון כדי לראות אותו זורם כאן.</p>
+
+      <div class="streak-row">
+        <div class="streak-tile">
+          <div class="streak-num" id="statSessions">0</div>
+          <div class="streak-label">סשנים</div>
+        </div>
+        <div class="streak-tile">
+          <div class="streak-num" id="statDone">0</div>
+          <div class="streak-label">משימות הושלמו</div>
+        </div>
+        <div class="streak-tile">
+          <div class="streak-num" id="statMinutes">0</div>
+          <div class="streak-label">דק׳ למידה</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- right panel: auth or dashboard -->
+    <main>
+      <section id="authPanel" class="panel">
+        <div class="tabs">
+          <button class="tab-btn" id="tabLogin" aria-selected="true">התחברות</button>
+          <button class="tab-btn" id="tabRegister" aria-selected="false">הרשמה</button>
+        </div>
+
+        <h2 class="section-title" id="authTitle">ברוכה שבה</h2>
+        <p class="section-sub" id="authSub">התחברי כדי להמשיך בדיוק מאיפה שעצרת</p>
+
+        <div class="field">
+          <label class="field-label" for="authUser">שם משתמש</label>
+          <input class="ff" id="authUser" type="text" autocomplete="username" placeholder="לדוגמה: dana_m" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="authPass">סיסמה</label>
+          <input class="ff" id="authPass" type="password" autocomplete="current-password" placeholder="••••••••" />
+        </div>
+
+        <button class="btn btn-primary" id="authSubmit">התחברות</button>
+        <p class="status-msg" id="authStatus"></p>
+      </section>
+
+      <section id="dashPanel" class="panel hidden">
+        <div class="top-row">
+          <button class="logout-link" id="logoutBtn">התנתקות</button>
+          <h2 class="section-title" id="greeting">שלום</h2>
+        </div>
+        <p class="section-sub">הנה מה שקורה בתהליך הלמידה שלך</p>
+
+        <div class="recap-box" id="recapBox"></div>
+
+        <div id="pendingWrap" class="hidden">
+          <label class="field-label">ממשיכים מאיפה שעצרנו</label>
+          <div class="pending-chips" id="pendingChips"></div>
+        </div>
+
+        <h2 class="section-title" style="font-size:17px; margin-top:4px;">סשן חדש</h2>
+        <p class="section-sub" style="margin-bottom:16px;">ה-AI יבנה לך תוכנית מותאמת לנושא ולזמן שיש לך</p>
+
+        <div class="plan-form">
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label" for="subjectInput">נושא הלמידה</label>
+            <input class="ff" id="subjectInput" type="text" placeholder="למשל: טריגונומטריה" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label" for="durationInput">משך</label>
+            <select class="ff" id="durationInput">
+              <option value="15">15 דק׳</option>
+              <option value="30">30 דק׳</option>
+              <option value="45">45 דק׳</option>
+              <option value="60" selected>60 דק׳</option>
+              <option value="90">90 דק׳</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="genBtn">צרי תוכנית למידה ✦</button>
+
+        <ul class="task-list" id="taskList"></ul>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "studyflow_proto_users_v1";
+  var SESSION_KEY = "studyflow_proto_session_v1";
+
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveUsers(u) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(u)); } catch (e) {}
+  }
+  function simpleHash(str) {
+    var h = 0;
+    for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; }
+    return String(h);
+  }
+
+  var el = {};
+  ["authPanel","dashPanel","tabLogin","tabRegister","authTitle","authSub","authUser","authPass",
+   "authSubmit","authStatus","greeting","recapBox","pendingWrap","pendingChips","subjectInput",
+   "durationInput","genBtn","taskList","logoutBtn","streamContent","streamSvg","streamEmpty",
+   "statSessions","statDone","statMinutes"].forEach(function (id) { el[id] = document.getElementById(id); });
+
+  var mode = "login"; // or "register"
+  var currentUsername = null;
+
+  // ---------------- auth ----------------
+
+  function setMode(next) {
+    mode = next;
+    var isLogin = mode === "login";
+    el.tabLogin.setAttribute("aria-selected", isLogin ? "true" : "false");
+    el.tabRegister.setAttribute("aria-selected", isLogin ? "false" : "true");
+    el.authTitle.textContent = isLogin ? "ברוכה שבה" : "יצירת חשבון";
+    el.authSub.textContent = isLogin ? "התחברי כדי להמשיך בדיוק מאיפה שעצרת" : "כמה שניות ואת בפנים";
+    el.authSubmit.textContent = isLogin ? "התחברות" : "הרשמה";
+    el.authStatus.textContent = "";
+    el.authStatus.className = "status-msg";
+  }
+  el.tabLogin.addEventListener("click", function () { setMode("login"); });
+  el.tabRegister.addEventListener("click", function () { setMode("register"); });
+
+  function showStatus(msg, type) {
+    el.authStatus.textContent = msg;
+    el.authStatus.className = "status-msg " + (type || "");
+  }
+
+  el.authSubmit.addEventListener("click", function () {
+    var username = el.authUser.value.trim();
+    var password = el.authPass.value;
+    if (!username || !password) { showStatus("נא למלא שם משתמש וסיסמה", "error"); return; }
+
+    var users = loadUsers();
+
+    if (mode === "register") {
+      if (users[username]) { showStatus("שם המשתמש כבר תפוס", "error"); return; }
+      users[username] = { passwordHash: simpleHash(password), sessions: [] };
+      saveUsers(users);
+      showStatus("נרשמת בהצלחה! אפשר להתחבר עכשיו", "success");
+      setMode("login");
+      return;
+    }
+
+    var user = users[username];
+    if (!user || user.passwordHash !== simpleHash(password)) {
+      showStatus("שם משתמש או סיסמה שגויים", "error");
+      return;
+    }
+    currentUsername = username;
+    try { sessionStorage.setItem(SESSION_KEY, username); } catch (e) {}
+    enterDashboard();
+  });
+
+  el.authPass.addEventListener("keydown", function (e) { if (e.key === "Enter") el.authSubmit.click(); });
+
+  el.logoutBtn.addEventListener("click", function () {
+    currentUsername = null;
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    el.dashPanel.classList.add("hidden");
+    el.authPanel.classList.remove("hidden");
+    el.authUser.value = ""; el.authPass.value = "";
+    setMode("login");
+    renderStream([]);
+    renderStats({ sessions: 0, done: 0, minutes: 0 });
+  });
+
+  // ---------------- dashboard ----------------
+
+  function getUser() {
+    var users = loadUsers();
+    return users[currentUsername];
+  }
+  function persistUser(user) {
+    var users = loadUsers();
+    users[currentUsername] = user;
+    saveUsers(users);
+  }
+
+  function enterDashboard() {
+    el.authPanel.classList.add("hidden");
+    el.dashPanel.classList.remove("hidden");
+    el.greeting.textContent = "שלום, " + currentUsername;
+
+    var user = getUser();
+    var sessions = user.sessions || [];
+    var last = sessions[sessions.length - 1];
+
+    if (last) {
+      var doneCount = last.tasks.filter(function (t) { return t.done; }).length;
+      el.recapBox.innerHTML =
+        '<p>בפעם הקודמת למדת <strong>' + escapeHtml(last.subject) + '</strong><br>' +
+        'הושלמו <strong>' + doneCount + ' מתוך ' + last.tasks.length + '</strong> משימות</p>' +
+        ringSvg(doneCount, last.tasks.length);
+    } else {
+      el.recapBox.innerHTML = '<p>זהו הסשן הראשון שלך כאן — בהצלחה! ✦</p>';
+    }
+
+    var pending = [];
+    sessions.forEach(function (s) {
+      s.tasks.forEach(function (t) { if (!t.done) pending.push(t.text); });
+    });
+    if (pending.length) {
+      el.pendingWrap.classList.remove("hidden");
+      el.pendingChips.innerHTML = pending.slice(0, 6).map(function (p) {
+        return '<span class="chip">' + escapeHtml(p) + '</span>';
+      }).join("");
+    } else {
+      el.pendingWrap.classList.add("hidden");
+    }
+
+    renderTasks(last ? last.tasks : []);
+    renderStream(last ? last.tasks : []);
+
+    var totalDone = 0, totalMinutes = 0;
+    sessions.forEach(function (s) {
+      totalMinutes += s.duration;
+      s.tasks.forEach(function (t) { if (t.done) totalDone++; });
+    });
+    renderStats({ sessions: sessions.length, done: totalDone, minutes: totalMinutes });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function ringSvg(done, total) {
+    var pct = total ? done / total : 0;
+    var r = 20, c = 2 * Math.PI * r;
+    var offset = c * (1 - pct);
+    return '<svg class="progress-ring" width="52" height="52" viewBox="0 0 52 52">' +
+      '<circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--surface-line)" stroke-width="5"/>' +
+      '<circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--success)" stroke-width="5" ' +
+      'stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + offset + '" ' +
+      'transform="rotate(-90 26 26)"/></svg>';
+  }
+
+  function renderStats(s) {
+    el.statSessions.textContent = s.sessions;
+    el.statDone.textContent = s.done;
+    el.statMinutes.textContent = s.minutes;
+  }
+
+  // ---------------- mock AI plan generation ----------------
+
+  var TEMPLATES = {
+    intro: ["חימום: סקירה מהירה של היסודות ב", "פתיחה: ריענון המושגים המרכזיים ב", "התחלה רגועה - חזרה על הבסיס של"],
+    core: ["תרגול ממוקד: פתרון שאלות ב", "העמקה: עבודה על הנקודות הקשות ב", "אימון מרכזי: תרגילים מדורגים ב"],
+    wrap: ["סיכום וחידוד: מעבר על הטעויות הנפוצות ב", "בדיקה עצמית קצרה ב", "סגירה: שאלת בונוס מאתגרת ב"]
+  };
+
+  function pick(arr, seed) { return arr[seed % arr.length]; }
+
+  function generatePlan(subject, duration, pendingTasks) {
+    var seed = subject.split("").reduce(function (a, c) { return a + c.charCodeAt(0); }, 0) + duration;
+    var blocks = duration <= 20 ? 2 : duration <= 50 ? 3 : 4;
+    var perBlock = Math.max(5, Math.round(duration / blocks));
+    var tasks = [];
+
+    pendingTasks.slice(0, 2).forEach(function (t) {
+      tasks.push({ text: "המשך: " + t, duration: perBlock, done: false });
+    });
+
+    var stages = ["intro", "core", "core", "wrap"].slice(0, blocks);
+    stages.forEach(function (stage, i) {
+      var phrase = pick(TEMPLATES[stage], seed + i);
+      tasks.push({ text: phrase + subject, duration: perBlock, done: false });
+    });
+
+    return tasks;
+  }
+
+  function renderTasks(tasks) {
+    el.taskList.innerHTML = "";
+    tasks.forEach(function (t, idx) {
+      var li = document.createElement("li");
+      li.className = "task-item" + (t.done ? " done" : "");
+      li.innerHTML =
+        '<span class="task-check"><svg viewBox="0 0 16 12" fill="none"><path d="M1 6l4.5 4.5L15 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<span class="task-text">' + escapeHtml(t.text) + '</span>' +
+        '<span class="task-dur">' + t.duration + ' דק׳</span>';
+      li.addEventListener("click", function () { toggleTask(idx); });
+      el.taskList.appendChild(li);
+    });
+  }
+
+  function toggleTask(idx) {
+    var user = getUser();
+    var sessions = user.sessions;
+    var last = sessions[sessions.length - 1];
+    last.tasks[idx].done = !last.tasks[idx].done;
+    persistUser(user);
+    renderTasks(last.tasks);
+    renderStream(last.tasks);
+    enterDashboard();
+  }
+
+  el.genBtn.addEventListener("click", function () {
+    var subject = el.subjectInput.value.trim();
+    var duration = parseInt(el.durationInput.value, 10);
+    if (!subject) { el.subjectInput.focus(); return; }
+
+    var user = getUser();
+    var pendingTexts = [];
+    (user.sessions || []).forEach(function (s) {
+      s.tasks.forEach(function (t) { if (!t.done) pendingTexts.push(t.text.replace(/^המשך: /, "")); });
+    });
+
+    var tasks = generatePlan(subject, duration, pendingTexts);
+    user.sessions = user.sessions || [];
+    user.sessions.push({ subject: subject, duration: duration, createdAt: Date.now(), tasks: tasks });
+    persistUser(user);
+
+    el.subjectInput.value = "";
+    enterDashboard();
+  });
+
+  // ---------------- stream visualization ----------------
+
+  function catmullRomToBezier(points) {
+    if (points.length < 2) return "";
+    var d = "M " + points[0].x + " " + points[0].y + " ";
+    for (var i = 0; i < points.length - 1; i++) {
+      var p0 = points[i - 1] || points[i];
+      var p1 = points[i];
+      var p2 = points[i + 1];
+      var p3 = points[i + 2] || p2;
+      var c1x = p1.x + (p2.x - p0.x) / 6;
+      var c1y = p1.y + (p2.y - p0.y) / 6;
+      var c2x = p2.x - (p3.x - p1.x) / 6;
+      var c2y = p2.y - (p3.y - p1.y) / 6;
+      d += "C " + c1x + " " + c1y + ", " + c2x + " " + c2y + ", " + p2.x + " " + p2.y + " ";
+    }
+    return d;
+  }
+
+  function renderStream(tasks) {
+    var g = el.streamContent;
+    g.innerHTML = "";
+    if (!tasks || !tasks.length) {
+      el.streamEmpty.classList.remove("hidden");
+      el.streamSvg.classList.add("hidden");
+      return;
+    }
+    el.streamEmpty.classList.add("hidden");
+    el.streamSvg.classList.remove("hidden");
+
+    var n = tasks.length;
+    var width = Math.max(288, n * 76);
+    el.streamSvg.setAttribute("viewBox", "0 0 " + width + " 180");
+    el.streamSvg.setAttribute("width", width);
+
+    var points = [];
+    for (var i = 0; i < n; i++) {
+      var x = 30 + (i * (width - 60) / Math.max(n - 1, 1));
+      var y = 90 + Math.sin(i * 1.15) * 42;
+      points.push({ x: x, y: y });
+    }
+
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", catmullRomToBezier(points));
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "url(#streamGrad)");
+    path.setAttribute("stroke-width", "3");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("opacity", "0.55");
+    g.appendChild(path);
+
+    points.forEach(function (p, i) {
+      var done = tasks[i].done;
+      var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", done ? 9 : 7);
+      c.setAttribute("fill", done ? "var(--success)" : "var(--surface)");
+      c.setAttribute("stroke", done ? "var(--success)" : "var(--stream)");
+      c.setAttribute("stroke-width", "2.5");
+      if (done) c.setAttribute("filter", "url(#glow)");
+      g.appendChild(c);
+
+      var num = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      num.setAttribute("x", p.x); num.setAttribute("y", p.y - 16);
+      num.setAttribute("text-anchor", "middle");
+      num.setAttribute("font-family", "var(--font-mono)");
+      num.setAttribute("font-size", "10.5");
+      num.setAttribute("fill", "var(--text-muted)");
+      num.textContent = (i + 1) + "/" + n;
+      g.appendChild(num);
+    });
+  }
+
+  // ---------------- boot ----------------
+
+  renderStream([]);
+  var saved = null;
+  try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+  if (saved && loadUsers()[saved]) {
+    currentUsername = saved;
+    enterDashboard();
+  }
+})();
+</script>
