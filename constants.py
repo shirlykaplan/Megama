@@ -36,7 +36,6 @@ DB_CONFIG = {
     "database": os.environ.get("STUDYFLOW_DB_NAME", "studyflow"),
 }
 
-LEGACY_DB_NAME = "mysql"
 
 DDOS_WINDOW_SECONDS = 10
 DDOS_SUSPECT_AFTER = 100
